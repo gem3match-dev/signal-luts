@@ -1,98 +1,192 @@
 <!doctype html>
+
 <html lang="en">
+
 <head>
+
 <meta charset="utf-8">
+
 <meta name="viewport" content="width=device-width,initial-scale=1">
+
 <title>Free Log to Rec.709 LUTs &mdash; Sony, ARRI, Panasonic, Canon, Apple, DJI, Fuji</title>
+
 <meta name="description" content="Free .cube conversion LUTs for nine camera log curves, computed from each maker's published specification. Sony S-Log3, ARRI LogC3, Panasonic V-Log, Canon C-Log3, Apple Log, DJI D-Log, Fuji F-Log and F-Log2.">
+
 <link rel="canonical" href="https://gem3match-dev.github.io/signal-luts/">
+
 <style>
+
 :root{--ink:#111;--dim:#666;--line:#e3e3e3;--bg:#fff;--soft:#f7f7f7}
+
 *{box-sizing:border-box}
+
 body{margin:0;font:16px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+
   color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased}
+
 a{color:#0b5fff;text-decoration:none}
+
 a:hover{text-decoration:underline}
+
 .wrap{max-width:760px;margin:0 auto;padding:0 20px}
+
 header{border-bottom:1px solid var(--line);padding:18px 0}
+
 header .wrap{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+
 .logo{font-weight:800;letter-spacing:-.02em;font-size:19px;color:var(--ink)}
+
 header nav{margin-left:auto;display:flex;gap:16px;font-size:14px}
+
 header nav a{color:var(--dim)}
+
 h1{font-size:34px;line-height:1.2;letter-spacing:-.02em;margin:36px 0 10px}
+
 h2{font-size:21px;letter-spacing:-.01em;margin:38px 0 10px}
+
 h3{font-size:17px;margin:26px 0 6px}
+
 p{margin:12px 0}
+
 .lede{font-size:18px;color:#333}
+
 .dl{background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:22px;margin:26px 0}
+
 .dl h2{margin:0 0 6px;font-size:18px}
+
 .dl p{margin:6px 0;font-size:14px;color:var(--dim)}
+
 .btn{display:inline-block;background:var(--ink);color:#fff;padding:12px 20px;border-radius:8px;
+
   font-weight:600;margin-top:12px}
+
 .btn:hover{text-decoration:none;opacity:.86}
+
 .btn.alt{background:#fff;color:var(--ink);border:1.5px solid var(--ink)}
+
 code{background:var(--soft);padding:2px 6px;border-radius:4px;font-size:13px;
+
   font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+
 .note{border-left:3px solid var(--ink);padding:2px 0 2px 16px;margin:20px 0;color:#333}
+
 ul{padding-left:22px}li{margin:7px 0}
+
 footer{border-top:1px solid var(--line);margin-top:60px;padding:26px 0 60px;font-size:13px;color:var(--dim)}
+
 .cards{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:24px 0}
+
 @media(max-width:620px){.cards{grid-template-columns:1fr}h1{font-size:27px}}
+
 .card{border:1px solid var(--line);border-radius:9px;padding:15px}
+
 .card b{display:block;font-size:15px;margin-bottom:3px}
+
 .card span{font-size:13px;color:var(--dim)}
+
 </style>
+
 </head>
+
 <body>
+
 <header><div class="wrap">
+
 <a class="logo" href="index.html">Signal LUTs</a>
-<nav><a href="index.html">All cameras</a><a href="https://longjiao5.gumroad.com/l/signal-luts">Full pack</a></nav>
+
+<nav><a href="index.html">All cameras</a><a href="https://filtergrade.com/product/signal-luts-35-cinematic-looks-measured-again/">Full pack</a></nav>
+
 </div></header>
+
 <main class="wrap">
 
+
+
 <h1>Log to Rec.709 LUTs, built from the published curves</h1>
+
 <p class="lede">Nine cameras, one page each. The .cube is free and there is no email form. You are
+
 probably here because your footage looks grey and you want the file, not a newsletter.</p>
 
+
+
 <h2>Pick your camera</h2>
+
 <div class="cards"><div class="card"><b><a href="sony-slog3-to-rec709/index.html">Sony S-Log3 &rarr; Rec.709</a></b><span>S-Gamut3.Cine</span></div><div class="card"><b><a href="sony-slog3-sgamut3-to-rec709/index.html">Sony S-Log3 / S-Gamut3 &rarr; Rec.709</a></b><span>S-Gamut3</span></div><div class="card"><b><a href="arri-logc3-to-rec709/index.html">ARRI LogC3 &rarr; Rec.709</a></b><span>AWG3 (ARRI Wide Gamut 3)</span></div><div class="card"><b><a href="panasonic-vlog-to-rec709/index.html">Panasonic V-Log &rarr; Rec.709</a></b><span>V-Gamut</span></div><div class="card"><b><a href="canon-clog3-to-rec709/index.html">Canon C-Log3 &rarr; Rec.709</a></b><span>Cinema Gamut</span></div><div class="card"><b><a href="apple-log-to-rec709/index.html">Apple Log &rarr; Rec.709</a></b><span>Rec.2020 primaries</span></div><div class="card"><b><a href="dji-dlog-to-rec709/index.html">DJI D-Log &rarr; Rec.709</a></b><span>D-Gamut</span></div><div class="card"><b><a href="fuji-flog-to-rec709/index.html">Fujifilm F-Log &rarr; Rec.709</a></b><span>F-Gamut (BT.2020)</span></div><div class="card"><b><a href="fuji-flog2-to-rec709/index.html">Fujifilm F-Log2 &rarr; Rec.709</a></b><span>F-Gamut (BT.2020)</span></div></div>
 
+
+
 <h2>Why these exist</h2>
+
 <p>Most free LUT packs are somebody&rsquo;s grade baked into a file. Drop one on log footage and you get
+
 their look applied to a flat image, which is why it usually comes out muddy or blown.</p>
+
 <p>A conversion LUT is a different thing: it undoes the camera&rsquo;s log curve and brings the colours
+
 back to Rec.709, nothing more. That is a maths problem with a published answer. Every file here is
+
 computed from the maker&rsquo;s own specification &mdash; Sony&rsquo;s S-Log3 technical summary,
+
 ARRI&rsquo;s white paper, Panasonic&rsquo;s Rev.1.0, Canon&rsquo;s C-Log3 spec, Apple&rsquo;s 2023 Log
+
 profile paper, DJI&rsquo;s 2017 white paper, Fujifilm&rsquo;s F-Log data sheets &mdash; and checked so
+
 that 18% grey lands where the spec says it should.</p>
+
 <p>The one I left out on purpose is DJI D-Log M. DJI never published its formula, only finished LUTs.
+
 Fitting a curve to it would put visible error through the midtones, so use DJI&rsquo;s own file for that
+
 one.</p>
 
+
+
 <h2>What I checked before putting these up</h2>
+
 <ul>
+
 <li>18% grey round-trips to 0.180 &plusmn; 0.002 on all nine curves.</li>
+
 <li>Each curve is monotonic. A naive square-root low segment on S-Log3 folds back below code 95 and
+
 makes black brighter than near-black &mdash; that one is fixed, not shipped.</li>
+
 <li>The same footage converted through eight different camera paths lands within &Delta;E 0.15&ndash;0.37
+
 of each other, so the folder you pick changes the plumbing, not the picture.</li>
+
 </ul>
 
+
+
 <div class="dl">
+
 <h2>Want a look as well as the conversion?</h2>
-<p>Five creative looks, pre-combined with all nine conversions, so it is one file per shot instead of a
-two-step chain.</p>
-<a class="btn" href="https://longjiao5.gumroad.com/l/signal-luts">The full pack &mdash; $24</a>
-<a class="btn alt" href="https://longjiao5.gumroad.com/l/signal-lut-sampler">Or try four LUTs free</a>
+
+<p>20 creative looks, 6 skin-tone grades and these nine conversions, in one pack. Every creative look holds neutral grey at exactly 50% on output. The six skin-tone grades were measured on one real portrait &mdash; 394,737 skin pixels selected by Cb/Cr range &mdash; and the numbers are printed on the product page, including the version I built first that made faces look ill.</p>
+
+<a class="btn" href="https://filtergrade.com/product/signal-luts-35-cinematic-looks-measured-again/">The full pack &mdash; from $19</a>
+
+<a class="btn alt" href="https://longjiao5.gumroad.com/l/oenbhmu">Or try two skin-tone LUTs free</a>
+
 </div>
+
 </main>
+
 <footer><div class="wrap">
+
 <p>Signal LUTs &mdash; camera log conversions computed from each maker&rsquo;s published curve.
-Free .cube files, no email required. The <a href="https://longjiao5.gumroad.com/l/signal-luts">full pack</a> adds five creative looks
-for all nine cameras.</p>
+
+Free .cube files, no email required. The <a href="https://filtergrade.com/product/signal-luts-35-cinematic-looks-measured-again/">full pack</a> adds 20 creative looks, 6 skin-tone grades and 9 conversions.</p>
+
 <p>Not affiliated with Sony, ARRI, Panasonic, Canon, Apple, DJI or Fujifilm.
+
 Camera and profile names are trademarks of their owners, used here only to say which curve a file matches.</p>
+
 </div></footer>
+
 </body>
+
 </html>
+
