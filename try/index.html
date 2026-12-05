@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Try 19 LUTs in your browser — no upload, no account</title>
+<meta name="description" content="Drop any photo and see 19 colour grades applied instantly. Everything runs in the browser; the image never leaves your machine.">
+<style>
+:root{--ink:#15171c;--dim:#5c6472;--line:#e2e5eb;--bg:#fafafc;--accent:#2b5fd9}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.6 -apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+header{border-bottom:1px solid var(--line);padding:18px 0}
+header a{color:var(--ink);text-decoration:none;font-weight:600;font-size:16px}
+header span{float:right;color:var(--dim);font-size:13px}
+h1{font-size:26px;letter-spacing:-.02em;margin:28px 0 6px}
+.sub{color:var(--dim);margin:0 0 22px;font-size:14px;max-width:640px}
+#stage{position:relative;background:#111;border-radius:8px;overflow:hidden;line-height:0;
+  width:fit-content;max-width:100%;margin:0 auto}
+#gl{max-width:100%;height:auto;display:block;max-height:70vh;width:auto}
+#drop{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  color:#c9ced8;font-size:15px;border:2px dashed #3a3f4a;margin:12px;border-radius:6px;
+  cursor:pointer;text-align:center;padding:20px;background:rgba(0,0,0,.35)}
+#drop.hide{display:none}
+#drop b{color:#fff}
+.strip{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px;margin:16px 0 0}
+.strip button{padding:0;border:2px solid transparent;background:#1a1d24;border-radius:6px;cursor:pointer;overflow:hidden;line-height:0}
+.strip button.on{border-color:var(--accent)}
+.strip canvas{width:100%;height:auto;display:block}
+.strip .nm{font:11px/1.3 inherit;color:#c9ced8;padding:4px 2px;text-align:center;display:block}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:14px 0 0}
+label.chk{font-size:13.5px;color:var(--dim);display:flex;gap:6px;align-items:center;cursor:pointer}
+input[type=range]{width:150px}
+.note{font-size:13px;color:var(--dim);margin:26px 0 0;padding-top:16px;border-top:1px solid var(--line)}
+a.btn{display:inline-block;background:var(--accent);color:#fff;text-decoration:none;padding:9px 18px;border-radius:6px;font-size:14px;font-weight:500}
+a.btn.alt{background:#fff;color:var(--accent);border:1px solid var(--accent)}
+footer{border-top:1px solid var(--line);margin-top:34px;padding:20px 0 40px;color:var(--dim);font-size:13px}
+footer a{color:var(--dim)}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<a href="https://gem3match-dev.github.io/signal-luts/">SIGNAL LUTs</a>
+<span>runs offline · nothing uploaded</span>
+</div></header>
+
+<div class="wrap">
+<h1>Drop a photo. See 19 grades on it.</h1>
+<p class="sub">No upload, no account, no signup. The image is read by your own browser and never leaves the page.
+Each of these was measured: the numbers behind them are on the <a href="https://gem3match-dev.github.io/signal-luts/">main site</a>.</p>
+
+<div id="stage">
+  <canvas id="gl" width="1000" height="1500"></canvas>
+  <div id="drop">Drop a photo here, or <b>click to choose one</b><br><span style="font-size:13px">JPEG or PNG · stays on your machine</span></div>
+</div>
+
+<div class="row">
+  <label class="chk"><input type="checkbox" id="split" checked> before / after split</label>
+  <label class="chk">strength <input type="range" id="mix" min="0" max="100" value="100"> <span id="mixv">100%</span></label>
+  <label class="chk" style="margin-left:auto"><input type="file" id="file" accept="image/*" style="display:none"><a href="#" class="btn alt" id="pick">Choose a different photo</a></label>
+</div>
+
+<div class="strip" id="strip"></div>
+
+<p class="note">These 19 are the free browser preview. The downloadable pack adds 6 skin-tone grades and 9 log-to-Rec.709 conversions,
+and ships each look as a 33³ .cube for Resolve, Premiere, Final Cut, CapCut, Photoshop and Affinity.
+<a class="btn" style="margin-left:8px" href="https://filtergrade.com/product/luts-log-conversion-cinematic-luts-grey-locke/">See the pack — from $14</a></p>
+</div>
+
+<footer><div class="wrap">
+Built by Chengjiao Long. <a href="https://gem3match-dev.github.io/signal-luts/legal/privacy.html">Privacy</a> ·
+<a href="https://gem3match-dev.github.io/signal-luts/legal/terms.html">Terms</a> ·
+<a href="mailto:longjiao1986@vip.qq.com">longjiao1986@vip.qq.com</a>
+</div></footer>
+
+<script>
+const N = 17, COUNT = 19;
+const NAMES = ["Black_White","Bleach_Bypass","Cinematic_Wide","Clean_Pop","Cyberpunk","Ember","Film_Fade","Fuji_Velvia","Golden_Hour","Kodak_Portra","Low_Key","Matrix_Green","Midnight_Blue","Moody_Forest","Nordic_Cold","Sepia","Sunset_Drama","Teal_Orange","Vintage_Warm"];
+const LABEL = n => n.replace(/_/g,' ');
+
+const cv = document.getElementById('gl');
+const gl = cv.getContext('webgl2', {preserveDrawingBuffer:true}) || cv.getContext('webgl', {preserveDrawingBuffer:true});
+let prog, texImage, texLut, lutData, imgReady = false, currentLut = 6, mixVal = 1.0;
+
+const VS = `#version 300 es
+in vec2 p; out vec2 uv;
+void main(){ uv = p*0.5+0.5; uv.y = 1.0-uv.y; gl_Position = vec4(p,0.0,1.0); }`;
+
+const FS = `#version 300 es
+precision highp float;
+precision highp sampler3D;
+in vec2 uv;
+out vec4 fragColor;
+uniform sampler2D img;
+uniform sampler3D lut;
+uniform float mixAmt;
+uniform float split;
+
+vec3 applyLut(vec3 c){
+  c = clamp(c, 0.0, 1.0);
+  c = c * (${N}.0 - 1.0) / ${N}.0 + 0.5 / ${N}.0;
+  return texture(lut, c).rgb;
+}
+
+void main(){
+  vec3 base = texture(img, uv).rgb;
+  vec3 graded = applyLut(base);
+  vec3 outc = mix(base, graded, mixAmt);
+  if (split > 0.5 && uv.x < 0.5) {
+    outc = base;
+    float edge = step(abs(uv.x-0.5), 0.0015);
+    outc = mix(outc, vec3(1.0), edge);
+  }
+  fragColor = vec4(outc, 1.0);
+}`;
+
+function compile(src, type){
+  const s = gl.createShader(type);
+  gl.shaderSource(s, src); gl.compileShader(s);
+  if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) console.error(gl.getShaderInfoLog(s));
+  return s;
+}
+
+function initGL(){
+  prog = gl.createProgram();
+  gl.attachShader(prog, compile(VS, gl.VERTEX_SHADER));
+  gl.attachShader(prog, compile(FS, gl.FRAGMENT_SHADER));
+  gl.linkProgram(prog);
+  if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) { console.error(gl.getProgramInfoLog(prog)); return false; }
+  gl.useProgram(prog);
+
+  const buf = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, 1,1]), gl.STATIC_DRAW);
+  const loc = gl.getAttribLocation(prog, 'p');
+  gl.enableVertexAttribArray(loc);
+  gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+
+  // 图片贴图
+  texImage = gl.createTexture();
+  gl.activeTexture(gl.TEXTURE0);
+  gl.bindTexture(gl.TEXTURE_2D, texImage);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  return true;
+}
+
+function uploadImage(src){
+  const im = new Image();
+  im.crossOrigin = 'anonymous';
+  im.onload = () => {
+    cv.width = im.naturalWidth; cv.height = im.naturalHeight;
+    gl.activeTexture(gl.TEXTURE0);
+    gl.bindTexture(gl.TEXTURE_2D, texImage);
+    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, im);
+    imgReady = true;
+    document.getElementById('drop').classList.add('hide');
+    draw();
+    buildStrip();
+  };
+  im.onerror = () => { document.getElementById('drop').innerHTML = 'Could not read that image.'; };
+  im.src = src;
+}
+
+function loadLutData(buf){
+  lutData = new Uint8Array(buf);
+  const isWebGL2 = (typeof WebGL2RenderingContext !== 'undefined') && (gl instanceof WebGL2RenderingContext);
+  if (!isWebGL2) { document.getElementById('drop').innerHTML = 'This browser does not support WebGL2, which the 3D LUT needs.'; return; }
+  texLut = gl.createTexture();
+  gl.activeTexture(gl.TEXTURE1);
+  gl.bindTexture(gl.TEXTURE_3D, texLut);
+  gl.texParameteri(gl.TEXTURE_3D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_3D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_3D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_3D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_3D, gl.TEXTURE_WRAP_R, gl.CLAMP_TO_EDGE);
+  gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
+  setLut(currentLut);
+}
+
+function setLut(i){
+  currentLut = i;
+  const per = N*N*N*3;
+  const slice = lutData.subarray(i*per, (i+1)*per);
+  gl.activeTexture(gl.TEXTURE1);
+  gl.bindTexture(gl.TEXTURE_3D, texLut);
+  gl.texImage3D(gl.TEXTURE_3D, 0, gl.RGB, N, N, N, 0, gl.RGB, gl.UNSIGNED_BYTE, slice);
+  draw(); buildStrip();
+}
+
+function draw(){
+  if (!prog) return;
+  gl.viewport(0,0,cv.width,cv.height);
+  gl.useProgram(prog);
+  gl.activeTexture(gl.TEXTURE0);
+  gl.bindTexture(gl.TEXTURE_2D, texImage);
+  gl.uniform1i(gl.getUniformLocation(prog,'img'), 0);
+  gl.activeTexture(gl.TEXTURE1);
+  gl.bindTexture(gl.TEXTURE_3D, texLut);
+  gl.uniform1i(gl.getUniformLocation(prog,'lut'), 1);
+  gl.uniform1f(gl.getUniformLocation(prog,'mixAmt'), mixVal);
+  gl.uniform1f(gl.getUniformLocation(prog,'split'), document.getElementById('split').checked ? 1 : 0);
+  gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+}
+
+// 缩略图条：把主画布缩到小 canvas
+const thumbs = [];
+function buildStrip(){
+  const strip = document.getElementById('strip');
+  if (!thumbs.length){
+    for (let i=0;i<COUNT;i++){
+      const b = document.createElement('button');
+      b.dataset.i = i;
+      const c = document.createElement('canvas');
+      c.width = 96; c.height = 144;
+      const nm = document.createElement('span');
+      nm.className = 'nm'; nm.textContent = LABEL(NAMES[i]);
+      b.appendChild(c); b.appendChild(nm);
+      b.onclick = () => setLut(i);
+      strip.appendChild(b);
+      thumbs.push({b, c});
+    }
+  }
+  // 逐个渲染缩略图（等比例居中裁切）
+  thumbs.forEach(({b,c}, i) => {
+    b.classList.toggle('on', i === currentLut);
+    if (!imgReady) return;
+    const per = N*N*N*3;
+    const slice = lutData.subarray(i*per,(i+1)*per);
+    gl.activeTexture(gl.TEXTURE1);
+    gl.bindTexture(gl.TEXTURE_3D, texLut);
+    gl.texImage3D(gl.TEXTURE_3D,0,gl.RGB,N,N,N,0,gl.RGB,gl.UNSIGNED_BYTE,slice);
+    gl.uniform1f(gl.getUniformLocation(prog,'split'), 0);
+    gl.uniform1f(gl.getUniformLocation(prog,'mixAmt'), 1.0);
+    gl.viewport(0,0,cv.width,cv.height);
+    gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
+
+    // 按缩略图比例（96:144 = 2:3）居中裁切主画布
+    const ctx2 = c.getContext('2d');
+    const tw = c.width, th = c.height;
+    const srcRatio = cv.width / cv.height;
+    const dstRatio = tw / th;
+    let sx=0, sy=0, sw=cv.width, sh=cv.height;
+    if (srcRatio > dstRatio) { sw = cv.height * dstRatio; sx = (cv.width - sw)/2; }
+    else { sh = cv.width / dstRatio; sy = (cv.height - sh)/2; }
+    ctx2.drawImage(cv, sx, sy, sw, sh, 0, 0, tw, th);
+  });
+  draw();
+}
+
+// 事件
+document.getElementById('drop').onclick = () => document.getElementById('file').click();
+document.getElementById('pick').onclick = e => { e.preventDefault(); document.getElementById('file').click(); };
+document.getElementById('file').onchange = e => {
+  const f = e.target.files[0]; if (!f) return;
+  uploadImage(URL.createObjectURL(f));
+};
+['dragover','dragenter'].forEach(ev => document.getElementById('stage').addEventListener(ev, e => {
+  e.preventDefault(); e.dataTransfer.dropEffect = 'copy';
+}));
+document.getElementById('stage').addEventListener('drop', e => {
+  e.preventDefault();
+  const f = e.dataTransfer.files[0]; if (!f) return;
+  uploadImage(URL.createObjectURL(f));
+});
+document.getElementById('split').onchange = draw;
+document.getElementById('mix').oninput = e => {
+  mixVal = e.target.value/100;
+  document.getElementById('mixv').textContent = e.target.value + '%';
+  draw();
+};
+
+// 启动
+(async () => {
+  if (!initGL()) { document.getElementById('drop').innerHTML='WebGL unavailable in this browser.'; return; }
+  try {
+    const r = await fetch('luts17.bin');
+    const buf = await r.arrayBuffer();
+    loadLutData(buf);
+  } catch(e) {
+    document.getElementById('drop').innerHTML = 'Could not load LUT data.';
+    return;
+  }
+  uploadImage('sample.jpg');
+})();
+</script>
+</body>
+</html>
